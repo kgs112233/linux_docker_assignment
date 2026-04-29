@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>새 게임 등록하기</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 40px; text-align: center; }
+        .form-container { background: white; padding: 30px; border-radius: 10px; display: inline-block; text-align: left; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 80%; max-width: 800px; }
+        input[type="text"], textarea { width: 100%; padding: 10px; margin-top: 5px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; font-size: 1.1em; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>🚀 나만의 웹 게임 등록하기</h2>
+    <div class="form-container">
+        <form method="POST">
+            {% csrf_token %}
+            <label><b>게임 제목</b></label>
+            <input type="text" name="title" placeholder="예: 스네이크 게임, 테트리스 등" required>
+            
+            <label><b>HTML / CSS / JS 전체 소스 코드</b></label>
+            <textarea name="html_content" rows="20" placeholder="<html> 부터 </html> 까지 모든 코드를 이곳에 붙여넣으세요." required></textarea>
+            
+            <div style="text-align: center;">
+                <a href="{% url 'lobby' %}" style="margin-right: 15px; text-decoration: none; color: #555;">취소하고 돌아가기</a>
+                <button type="submit">플랫폼에 등록하기</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

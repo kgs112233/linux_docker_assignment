@@ -1,0 +1,43 @@
+services:
+  # Django 서비스 설정 [cite: 33-43]
+  djangotest:
+    build: ./myDjango
+    networks:
+      - mynetwork
+    depends_on:
+      - postgrestest
+    environment:
+      - DATABASE_URL=postgres://postgres:mysecretpassword@postgrestest:5432/postgres
+    restart: always
+    ports:
+      - "8000:8000"
+
+  # Nginx 서비스 설정 [cite: 44-52]
+  nginxtest:
+    build: ./myNginx
+    networks:
+      - mynetwork
+    ports:
+      - "80:80"
+    depends_on:
+      - djangotest
+    restart: always
+
+  # Postgres DB 서비스 설정 [cite: 53-63]
+  postgrestest:
+    image: postgres:15.4
+    networks:
+      - mynetwork
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: postgres
+    volumes:
+      - myvolume:/var/lib/postgresql/data
+    restart: always
+
+networks:
+  mynetwork: 
+
+volumes:
+  myvolume:

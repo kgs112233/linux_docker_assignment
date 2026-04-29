@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ game.title }} - GameHub</title>
+</head>
+<body>
+    <div style="background-color: #333; padding: 10px; color: white; text-align: center; margin-bottom: 20px;">
+        <span style="font-weight: bold; margin-right: 20px;">🕹️ 현재 플레이 중: {{ game.title }}</span>
+        <a href="{% url 'lobby' %}" style="color: #ffc107; text-decoration: none; font-weight: bold;">[로비로 나가기]</a>
+    </div>
+
+    <div id="dynamic-game-viewport">
+        {{ game.html_content|safe }}
+    </div>
+</body>
+</html>

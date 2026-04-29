@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>스피드 터치 1 to 16</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; }
+        #game-container { margin: 20px auto; width: 240px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 60px); gap: 5px; }
+        .cell { 
+            width: 60px; height: 60px; background-color: #007bff; color: white; 
+            display: flex; align-items: center; justify-content: center; 
+            cursor: pointer; font-size: 24px; font-weight: bold; border-radius: 8px;
+            transition: 0.2s;
+        }
+        .cell.clicked { background-color: #eee; color: #eee; cursor: default; }
+        #info { margin-bottom: 10px; font-size: 1.2em; }
+        .ranking { margin-top: 30px; text-align: left; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div style="margin-top: 10px;">
+        <a href="{% url 'lobby' %}" style="text-decoration: none; color: #555;">🔙 로비로 돌아가기</a>
+    </div>
+    
+    <h1>🔢 1 to 16 스피드 터치</h1>
+    
+    <div id="info">진행 시간: <span id="timer">0</span>초 | 찾아야 할 숫자: <span id="target">1</span></div>
+    
+    <div id="game-container">
+        <div id="grid" class="grid"></div>
+    </div>
+
+    <div class="ranking">
+        <h2>🏆 통합 명예의 전당 (Top 10)</h2>
+        <ul>
+            {% for result in results %}
+                <li>{{ result.player_name }} : {{ result.play_time }}초</li>
+            {% empty %}
+                <li>아직 기록이 없습니다.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <script>
+        const csrfToken = "{{ csrf_token }}";
+        const gridElement = document.getElementById('grid');
+        const timerElement = document.getElementById('timer');
+        const targetElement = document.getElementById('target');
+        
+        let currentTarget = 1;
+        let time = 0;
+        let timerInterval = null;
+
+        function initGame() {
+            // 1부터 16까지 배열 생성 후 무작위 섞기
+            let numbers = Array.from({length: 16}, (_, i) => i + 1);
+            numbers.sort(() => Math.random() - 0.5);
+
+            gridElement.innerHTML = '';
+            currentTarget = 1;
+            time = 0;
+            targetElement.innerText = currentTarget;
+            
+            if(timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => { time++; timerElement.innerText = time; }, 1000);
+
+            // 4x4 그리드 생성
+            numbers.forEach(num => {
+                let cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.innerText = num;
+                cell.addEventListener('click', () => onCellClick(cell, num));
+                gridElement.appendChild(cell);
+            });
+        }
+
+        function onCellClick(cell, num) {
+            if (num === currentTarget) {
+                cell.classList.add('clicked');
+                currentTarget++;
+                
+                if (currentTarget > 16) {
+                    gameOver();
+                } else {
+                    targetElement.innerText = currentTarget;
+                }
+            }
+        }
+
+        function gameOver() {
+            clearInterval(timerInterval);
+            setTimeout(() => {
+                // 게임 완료 후 이름 입력 받기 (지뢰찾기와 공통 로직)
+                let name = prompt(`🎉 성공! 기록: ${time}초\n이름을 입력하세요 (예: 1to16_홍길동):`);
+                if(name) saveScore(name, time);
+            }, 100);
+        }
+
+        function saveScore(name, time) {
+            fetch('/save_score/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ player_name: name, play_time: time })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') location.reload();
+            });
+        }
+
+        initGame();
+    </script>
+</body>
+</html>

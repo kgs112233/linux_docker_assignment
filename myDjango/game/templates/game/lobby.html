@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>GameHub: My Mini Games</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f9; padding: 50px; }
+        .game-card { background: white; border-radius: 10px; padding: 30px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; margin: 15px; width: 250px; vertical-align: top; }
+        .play-btn { display: inline-block; margin-top: 15px; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+        .add-btn { display: inline-block; margin-top: 40px; padding: 15px 30px; background-color: #ffc107; color: #333; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1.1em; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>🎮 나만의 웹 게임 저장소 (GameHub)</h1>
+    <p>환영합니다! 플레이할 게임을 선택하거나 직접 추가해보세요.</p>
+
+    <div class="game-card">
+        <h3>💣 지뢰찾기</h3>
+        <p>지뢰를 피해 최고 기록을 세우세요!</p>
+        <a href="{% url 'minesweeper' %}" class="play-btn">게임 시작</a>
+    </div>
+    <div class="game-card">
+        <h3>🔢 스피드 터치</h3>
+        <p>1부터 16까지 빠르게 클릭하세요!</p>
+        <a href="{% url 'number_game' %}" class="play-btn" style="background-color: #28a745;">게임 시작</a>
+    </div>
+
+    {% for game in dynamic_games %}
+    <div class="game-card" style="border: 2px dashed #007bff;">
+        <h3>🕹️ {{ game.title }}</h3>
+        <p>유저가 등록한 새로운 게임입니다.</p>
+        <a href="{% url 'play_dynamic_game' game.id %}" class="play-btn" style="background-color: #17a2b8;">게임 시작</a>
+    </div>
+    {% endfor %}
+
+    <br>
+    <a href="{% url 'add_game' %}" class="add-btn">➕ 새로운 게임 코드 등록하기</a>
+</body>
+</html>
